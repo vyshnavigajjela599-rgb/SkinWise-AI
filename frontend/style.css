@@ -1,0 +1,389 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: #fffaf7;
+    color: #34443b;
+}
+
+/* Header */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 8%;
+    background: white;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: bold;
+    color: #365b49;
+}
+
+.logo span {
+    color: #c58b75;
+}
+
+nav a {
+    text-decoration: none;
+    color: #34443b;
+    margin-left: 25px;
+    font-weight: 500;
+}
+
+nav a:hover {
+    color: #c58b75;
+}
+
+/* Hero section */
+.hero {
+    min-height: 520px;
+    display: flex;
+    align-items: center;
+    padding: 70px 10%;
+    background: linear-gradient(120deg, #f3e9df, #e4eee5);
+}
+
+.hero-content {
+    max-width: 650px;
+}
+
+.tagline {
+    color: #a87560;
+    letter-spacing: 2px;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.hero h1 {
+    font-size: 48px;
+    line-height: 1.2;
+    margin-bottom: 20px;
+    color: #294d3d;
+}
+
+.hero h1 span {
+    color: #bd826c;
+}
+
+.hero-content > p:not(.tagline) {
+    font-size: 17px;
+    line-height: 1.7;
+    margin-bottom: 30px;
+    color: #58675e;
+}
+
+.btn {
+    display: inline-block;
+    padding: 14px 28px;
+    background: #426b54;
+    color: white;
+    text-decoration: none;
+    border-radius: 30px;
+    transition: 0.3s;
+}
+
+.btn:hover {
+    background: #294d3d;
+    transform: translateY(-2px);
+}
+
+/* Features */
+.features {
+    padding: 70px 8%;
+    text-align: center;
+}
+
+.features h2 {
+    font-size: 32px;
+    color: #294d3d;
+}
+
+.section-text {
+    margin: 15px 0 40px;
+    color: #777;
+}
+
+.feature-container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+}
+
+.feature-card {
+    background: white;
+    padding: 30px 20px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.06);
+    transition: 0.3s;
+}
+
+.feature-card:hover {
+    transform: translateY(-7px);
+}
+
+.feature-card h3 {
+    font-size: 18px;
+    margin-bottom: 15px;
+    color: #426b54;
+}
+
+.feature-card p {
+    color: #777;
+    line-height: 1.6;
+}
+
+/* Footer */
+footer {
+    background: #294d3d;
+    color: white;
+    text-align: center;
+    padding: 25px;
+    line-height: 1.8;
+}
+
+/* Mobile responsive design */
+@media (max-width: 850px) {
+    .feature-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .hero h1 {
+        font-size: 38px;
+    }
+}
+
+@media (max-width: 550px) {
+    header {
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    nav a {
+        margin: 0 7px;
+        font-size: 14px;
+    }
+
+    .feature-container {
+        grid-template-columns: 1fr;
+    }
+
+    .hero {
+        padding: 55px 7%;
+    }
+
+    .hero h1 {
+        font-size: 32px;
+    }
+}
+
+/* Registration and Login */
+
+.auth-section {
+    padding: 70px 8%;
+    text-align: center;
+    background: #f3eee8;
+}
+
+.auth-section h2 {
+    color: #294d3d;
+    font-size: 32px;
+}
+
+.auth-section > p {
+    margin: 15px 0 35px;
+    color: #777;
+}
+
+.auth-container {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px;
+    max-width: 850px;
+    margin: auto;
+}
+
+.auth-card {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+}
+
+.auth-card h3 {
+    color: #426b54;
+    margin-bottom: 20px;
+}
+
+.auth-card input {
+    width: 100%;
+    padding: 13px;
+    margin-bottom: 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+.auth-card button {
+    width: 100%;
+    padding: 13px;
+    background: #426b54;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.auth-card button:hover {
+    background: #294d3d;
+}
+
+@media (max-width: 650px) {
+    .auth-container {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Dashboard */
+
+.dashboard {
+    padding: 55px 8%;
+    min-height: 75vh;
+    background: #fffaf7;
+}
+
+.dashboard h1 {
+    color: #294d3d;
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+.dashboard > p {
+    color: #777;
+    margin-bottom: 35px;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+.dashboard-card {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+}
+
+.dashboard-card h2 {
+    color: #426b54;
+    font-size: 20px;
+    margin-bottom: 15px;
+}
+
+.dashboard-card p {
+    color: #777;
+    line-height: 1.6;
+    min-height: 55px;
+}
+
+.dashboard-card button,
+header nav button {
+    margin-top: 18px;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 25px;
+    background: #426b54;
+    color: white;
+    cursor: pointer;
+}
+
+.dashboard-card button:hover,
+header nav button:hover {
+    background: #294d3d;
+}
+
+@media (max-width: 850px) {
+    .dashboard-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 550px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+#analysisResult {
+    display: none;
+    margin-top: 20px;
+    padding: 15px;
+    background: #eaf3ec;
+    border-radius: 10px;
+    color: #294d3d;
+    overflow-wrap: anywhere;
+}
+#analysisResult {
+    display: block;
+    margin-top: 20px;
+    padding: 20px;
+    background: #f0f8f2;
+    border-radius: 12px;
+    color: #294d3d;
+    overflow-wrap: anywhere;
+}
+
+#analysisResult h2 {
+    color: #276749;
+}
+
+#analysisResult h3 {
+    margin-top: 20px;
+    border-bottom: 1px solid #cbdccc;
+    padding-bottom: 8px;
+}
+
+#analysisResult p {
+    margin: 8px 0;
+}
+.product-image {
+    width: 150px;
+    height: 170px;
+    object-fit: contain;
+    display: block;
+    margin-bottom: 12px;
+    border-radius: 10px;
+}
+
+.product-item {
+    background: white;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 12px;
+}
+#progressResults {
+    display: none;
+    margin-top: 20px;
+    padding: 15px;
+    background: #f0f8f2;
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+}
+
+.progress-item {
+    padding: 12px;
+    margin-bottom: 10px;
+    background: white;
+    border-radius: 8px;
+}

@@ -1,0 +1,825 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkinWise AI | Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        #analysisResult,
+        #productResults,
+        #ingredientResults,
+        #routineResults {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f0f8f2;
+            border-radius: 12px;
+            color: #294d3d;
+            overflow-wrap: anywhere;
+        }
+
+        .product-item {
+            background: white;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 12px;
+            border: 1px solid #dce9df;
+        }
+
+        .product-image {
+            width: 100%;
+            max-width: 180px;
+            height: 180px;
+            object-fit: contain;
+            display: block;
+            margin: 0 auto 12px;
+            border-radius: 10px;
+        }
+
+        .product-item h4 {
+            margin-bottom: 8px;
+        }
+
+        .product-item p {
+            margin: 6px 0;
+        }
+
+        .product-link {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 9px 15px;
+            background: #294d3d;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+        .result-heading {
+            color: #294d3d;
+            margin-bottom: 12px;
+        }
+
+        #routineResults h3 {
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+
+        #routineResults li {
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">SkinWise <span>AI</span></div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <button type="button" onclick="logout()">Logout</button>
+    </nav>
+</header>
+
+<section class="dashboard">
+
+    <h1>Welcome to Your Skincare Dashboard 🌸</h1>
+    <p>Manage your skincare journey in one place.</p>
+
+    <div class="dashboard-grid">
+
+        <!-- SKIN PROFILE -->
+        <div class="dashboard-card">
+            <h2>👤 Skin Profile</h2>
+            <p>View and update your skin type, concerns and budget.</p>
+
+            <button type="button" onclick="viewProfile()">
+                View Profile
+            </button>
+        </div>
+
+        <!-- SKIN ANALYSIS -->
+        <div class="dashboard-card">
+            <h2>📸 Skin Analysis</h2>
+            <p>Upload your facial image for basic image analysis.</p>
+
+            <input type="file" id="skinImage" accept=".jpg,.jpeg,.png">
+
+            <button type="button" onclick="analyzeSkin(event)">
+                Analyze Skin
+            </button>
+
+            <div id="analysisResult"></div>
+        </div>
+
+        <!-- INGREDIENTS -->
+        <div class="dashboard-card">
+            <h2>🧴 Recommended Ingredients</h2>
+            <p>Explore ingredients based on your skin profile.</p>
+
+            <button type="button" onclick="loadIngredients()">
+                View Ingredients
+            </button>
+
+            <div id="ingredientResults"></div>
+        </div>
+
+        <!-- PRODUCTS -->
+        <div class="dashboard-card">
+            <h2>✨ Recommended Products</h2>
+            <p>Find skincare products based on your skin profile and budget.</p>
+
+            <button type="button" onclick="loadProducts()">
+                View Products
+            </button>
+
+            <div id="productResults"></div>
+        </div>
+
+        <!-- DAILY ROUTINE -->
+        <div class="dashboard-card">
+            <h2>🌞 Daily Routine</h2>
+            <p>View your personalized morning and evening routine.</p>
+
+            <button type="button" onclick="loadRoutine()">
+                View Routine
+            </button>
+
+            <div id="routineResults"></div>
+        </div>
+
+        <!-- PROGRESS TRACKING -->
+       <div class="dashboard-card">
+    <h2>📊 Progress Tracking</h2>
+    <p>Save notes and track your skincare progress.</p>
+
+    <label>Date:</label>
+    <input type="date" id="progressDate">
+
+    <label>Skin Condition:</label>
+    <input
+        type="text"
+        id="skinCondition"
+        placeholder="Example: Improving, Dryness, Acne"
+    >
+
+    <label>Notes:</label>
+    <textarea
+        id="progressNotes"
+        placeholder="Describe your skin condition..."
+    ></textarea>
+
+    <button type="button" onclick="saveProgress()">
+        Save Progress
+    </button>
+
+    <button type="button" onclick="loadProgress()">
+        View Progress History
+    </button>
+
+    <div id="progressResults"></div>
+</div>
+
+    </div>
+</section>
+
+<script>
+
+const API_URL = "http://127.0.0.1:8000";
+
+// ==============================
+// VIEW SKIN PROFILE
+// ==============================
+
+
+async function viewProfile() {
+    const token = localStorage.getItem("access_token");
+
+    if (!token) {
+        alert("Please login again!");
+        window.location.href = "index.html";
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_URL}/profile/`, {
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+            alert(
+                "MY SKIN PROFILE\n\n" +
+                "Skin Type: " + result.skin_type + "\n" +
+                "Concerns: " + result.concerns + "\n" +
+                "Sensitivity: " + result.sensitivity + "\n" +
+                "Budget: ₹" + result.budget
+            );
+            return;
+        }
+
+        if (response.status === 404) {
+            showProfileForm(token);
+            return;
+        }
+
+        alert(result.detail || "Unable to fetch profile.");
+
+    } catch (error) {
+        console.error(error);
+        alert("Backend connection failed.");
+    }
+}
+
+
+function showProfileForm(token) {
+    let container = document.getElementById("profileFormContainer");
+
+    if (!container) {
+        container = document.createElement("div");
+        container.id = "profileFormContainer";
+        document.body.appendChild(container);
+    }
+
+    container.innerHTML = `
+        <div style="
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            padding: 20px;
+        ">
+            <div style="
+                background: white;
+                padding: 25px;
+                border-radius: 15px;
+                width: 100%;
+                max-width: 400px;
+                color: #294d3d;
+            ">
+                <h2>Create Your Skin Profile</h2>
+
+                <form id="newProfileForm">
+
+                    <label>Skin Type</label>
+                    <select id="newSkinType" required>
+                        <option value="">Select skin type</option>
+                        <option value="oily">Oily</option>
+                        <option value="dry">Dry</option>
+                        <option value="combination">Combination</option>
+                        <option value="normal">Normal</option>
+                    </select>
+
+                    <br><br>
+
+                    <label>Skin Concerns</label>
+                    <input
+                        id="newConcerns"
+                        type="text"
+                        placeholder="Example: acne, pigmentation"
+                        required
+                    >
+
+                    <br><br>
+
+                    <label>Skin Sensitivity</label>
+                    <select id="newSensitivity" required>
+                        <option value="">Select sensitivity</option>
+                        <option value="normal">Normal</option>
+                        <option value="sensitive">Sensitive</option>
+                    </select>
+
+                    <br><br>
+
+                    <label>Budget (₹)</label>
+                    <input
+                        id="newBudget"
+                        type="number"
+                        min="1"
+                        placeholder="Enter your budget"
+                        required
+                    >
+
+                    <br><br>
+
+                    <button type="submit">Save Profile</button>
+                    <button type="button" id="cancelProfile">
+                        Cancel
+                    </button>
+
+                </form>
+            </div>
+        </div>
+    `;
+
+    document.getElementById("newProfileForm")
+        .addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const profileData = {
+                skin_type: document.getElementById("newSkinType").value,
+                concerns: document.getElementById("newConcerns").value.trim(),
+                sensitivity: document.getElementById("newSensitivity").value,
+                budget: Number(document.getElementById("newBudget").value)
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/profile/`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + token
+                    },
+                    body: JSON.stringify(profileData)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    alert(result.detail || "Unable to save profile.");
+                    return;
+                }
+
+                alert("Your skin profile was created successfully!");
+                container.innerHTML = "";
+                viewProfile();
+
+            } catch (error) {
+                console.error(error);
+                alert("Backend connection failed.");
+            }
+        });
+
+    document.getElementById("cancelProfile")
+        .addEventListener("click", function() {
+            container.innerHTML = "";
+        });
+}
+
+
+
+// ==============================
+// SKIN IMAGE ANALYSIS
+// ==============================
+
+async function analyzeSkin(event) {
+
+    if (event) {
+        event.preventDefault();
+    }
+
+    const input = document.getElementById("skinImage");
+    const resultDiv = document.getElementById("analysisResult");
+    const file = input.files[0];
+
+    if (!file) {
+        alert("Please select an image!");
+        return;
+    }
+
+    resultDiv.style.display = "block";
+    resultDiv.textContent = "Analyzing " + file.name + "...";
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+
+        const response = await fetch(`${API_URL}/image/upload`, {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            resultDiv.textContent = JSON.stringify(result, null, 2);
+            return;
+        }
+
+        resultDiv.innerHTML = `
+            <h2>🌸 Skin Analysis Completed</h2>
+
+            <p>Face detected:
+                ${result.face_detection.face_detected ? "Yes" : "No"}
+            </p>
+
+            <p>Image dimensions:
+                ${result.image_details.width} ×
+                ${result.image_details.height}
+            </p>
+
+            <p>Spot-like regions:
+                ${result.spot_analysis.spot_like_regions_count}
+            </p>
+
+            <h3>Regional Analysis</h3>
+            <pre></pre>
+        `;
+
+        resultDiv.querySelector("pre").textContent =
+            JSON.stringify(
+                result.skin_analysis.regional_analysis,
+                null,
+                2
+            );
+
+    } catch (error) {
+        console.error(error);
+        resultDiv.textContent = "Upload failed: " + error.message;
+    }
+}
+
+
+// ==============================
+// PRODUCT RECOMMENDATIONS
+// ==============================
+
+async function loadProducts() {
+
+    const token = localStorage.getItem("access_token");
+    const resultDiv = document.getElementById("productResults");
+
+    if (!token) {
+        alert("Please login again!");
+        window.location.href = "index.html";
+        return;
+    }
+
+    resultDiv.style.display = "block";
+    resultDiv.textContent = "Loading recommended products...";
+
+    try {
+
+        const response = await fetch(
+            `${API_URL}/products/my-recommendations`,
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            resultDiv.textContent =
+                data.detail || "Unable to load products.";
+            return;
+        }
+
+        const products =
+            data.recommendations.recommended_products || [];
+
+        if (products.length === 0) {
+            resultDiv.textContent =
+                "No matching products found for your profile and budget.";
+            return;
+        }
+
+        resultDiv.innerHTML = `
+            <h3 class="result-heading">
+                Your Recommended Products 🌸
+            </h3>
+
+            ${products.map(product => `
+
+                <div class="product-item">
+
+                    ${
+                        product.image_url
+                        ? `
+                            <img
+                                src="${product.image_url}"
+                                alt="${product.name}"
+                                class="product-image"
+                                onerror="this.style.display='none'"
+                            >
+                        `
+                        : `
+                            <p>Product image not available</p>
+                        `
+                    }
+
+                    <h4>${product.name}</h4>
+
+                    <p>
+                        <strong>Brand:</strong>
+                        ${product.brand}
+                    </p>
+
+                    <p>
+                        <strong>Ingredient:</strong>
+                        ${product.ingredient}
+                    </p>
+
+                    <p>
+                        <strong>Price:</strong>
+                        ₹${product.price}
+                    </p>
+
+                    <p>
+                        <strong>Concerns:</strong>
+                        ${(product.concerns || []).join(", ")}
+                    </p>
+
+                    ${
+                        product.product_url
+                        ? `
+                            <a
+                                href="${product.product_url}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="product-link"
+                            >
+                                View Product
+                            </a>
+                        `
+                        : ""
+                    }
+
+                </div>
+
+            `).join("")}
+        `;
+
+    } catch (error) {
+        console.error(error);
+        resultDiv.textContent = "Unable to connect to the backend.";
+    }
+}
+
+
+// ==============================
+// INGREDIENT RECOMMENDATIONS
+// ==============================
+
+async function loadIngredients() {
+
+    const token = localStorage.getItem("access_token");
+    const resultDiv = document.getElementById("ingredientResults");
+
+    if (!token) {
+        alert("Please login again!");
+        window.location.href = "index.html";
+        return;
+    }
+
+    resultDiv.style.display = "block";
+    resultDiv.textContent = "Loading recommended ingredients...";
+
+    try {
+
+        const response = await fetch(
+            `${API_URL}/ingredients/my-recommendations`,
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            resultDiv.textContent =
+                data.detail || "Unable to load ingredients.";
+            return;
+        }
+
+        const recommendations = data.recommendations;
+
+        const ingredients =
+            recommendations.recommended_ingredients || [];
+
+        const cautions = recommendations.cautions || [];
+
+        resultDiv.innerHTML = `
+            <h3>🌿 Your Recommended Ingredients</h3>
+
+            <p>
+                <strong>Skin Type:</strong>
+                ${recommendations.skin_type}
+            </p>
+
+            <p>
+                <strong>Concerns:</strong>
+                ${recommendations.concerns || "None specified"}
+            </p>
+
+            <h4>Recommended Ingredients</h4>
+
+            ${
+                ingredients.length
+                ? ingredients.map(item => `
+                    <div class="product-item">
+                        <strong>${item}</strong>
+                    </div>
+                `).join("")
+                : "<p>No ingredients found.</p>"
+            }
+
+            <h4>⚠️ Precautions</h4>
+
+            ${
+                cautions.length
+                ? cautions.map(item => `
+                    <p>• ${item}</p>
+                `).join("")
+                : "<p>No additional cautions.</p>"
+            }
+        `;
+
+    } catch (error) {
+        console.error(error);
+        resultDiv.textContent = "Unable to connect to the backend.";
+    }
+}
+
+
+// ==============================
+// DAILY SKINCARE ROUTINE
+// ==============================
+
+async function loadRoutine() {
+
+    const token = localStorage.getItem("access_token");
+    const resultDiv = document.getElementById("routineResults");
+
+    if (!token) {
+        alert("Please login again!");
+        window.location.href = "index.html";
+        return;
+    }
+
+    resultDiv.style.display = "block";
+    resultDiv.innerHTML = "Loading your skincare routine...";
+
+    try {
+
+        const response = await fetch(
+            `${API_URL}/routine/my-routine`,
+            {
+                method: "GET",
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            resultDiv.textContent =
+                data.detail || "Unable to load routine.";
+            return;
+        }
+
+        const routine = data.routine;
+
+        resultDiv.innerHTML = `
+            <h3>🌞 Morning Routine (AM)</h3>
+
+            <ol>
+                ${routine.morning_routine.map(step =>
+                    `<li>${step}</li>`
+                ).join("")}
+            </ol>
+
+            <h3>🌙 Evening Routine (PM)</h3>
+
+            <ol>
+                ${routine.evening_routine.map(step =>
+                    `<li>${step}</li>`
+                ).join("")}
+            </ol>
+
+            <h4>💡 Skincare Tips</h4>
+            <p>${routine.note}</p>
+        `;
+
+    } catch (error) {
+        console.error(error);
+        resultDiv.textContent =
+            "Unable to connect to backend.";
+    }
+
+}
+async function saveProgress() {
+    const token = localStorage.getItem("access_token");
+
+    const recordDate = document.getElementById("progressDate").value;
+    const skinCondition = document.getElementById("skinCondition").value.trim();
+    const notes = document.getElementById("progressNotes").value.trim();
+    const resultDiv = document.getElementById("progressResults");
+
+    if (!token) {
+        alert("Please login again!");
+        window.location.href = "index.html";
+        return;
+    }
+
+    if (!skinCondition) {
+        alert("Please enter your skin condition.");
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_URL}/progress/`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + token
+            },
+            body: JSON.stringify({
+                record_date: recordDate || null,
+                skin_condition: skinCondition,
+                notes: notes
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            resultDiv.style.display = "block";
+            resultDiv.textContent = data.detail || "Unable to save progress.";
+            return;
+        }
+
+        alert("Progress saved successfully!");
+        document.getElementById("skinCondition").value = "";
+        document.getElementById("progressNotes").value = "";
+        loadProgress();
+
+    } catch (error) {
+        console.error(error);
+        alert("Unable to connect to backend.");
+    }
+}
+
+
+async function loadProgress() {
+    const token = localStorage.getItem("access_token");
+    const resultDiv = document.getElementById("progressResults");
+
+    if (!token) {
+        alert("Please login again!");
+        window.location.href = "index.html";
+        return;
+    }
+
+    resultDiv.style.display = "block";
+    resultDiv.innerHTML = "Loading progress history...";
+
+    try {
+        const response = await fetch(`${API_URL}/progress/`, {
+            method: "GET",
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            resultDiv.textContent = data.detail || "Unable to load progress.";
+            return;
+        }
+
+        if (data.length === 0) {
+            resultDiv.textContent = "No progress records found yet.";
+            return;
+        }
+
+        resultDiv.innerHTML = `
+            <h3>📅 Your Progress History</h3>
+            ${data.map(record => `
+                <div class="progress-item">
+                    <p><strong>Date:</strong> ${record.record_date}</p>
+                    <p><strong>Skin Condition:</strong> ${record.skin_condition}</p>
+                    <p><strong>Notes:</strong> ${record.notes || "No notes added"}</p>
+                </div>
+            `).join("")}
+        `;
+
+    } catch (error) {
+        console.error(error);
+        resultDiv.textContent = "Unable to connect to backend.";
+    }
+}
+
+</script>
+
+</body>
+</html>
